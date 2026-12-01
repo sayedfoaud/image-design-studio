@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<title>مساعد التصميم — شات ذكي</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f2ec; --bg2:#ece9e0; --panel:#ffffff; --panel2:#f9f7f1;
+  --line:#e2ddd1; --text:#1a1e1c; --muted:#6f7a73; --accent:#0d7a5f; --accent-dark:#095c48;
+  --accent-soft:#e6f4ef; --user-bg:#0d7a5f; --bot-bg:#ffffff; --chip:#ffffff;
+  --shadow:0 8px 30px rgba(20,30,25,.08); --radius:20px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0e1210;--bg2:#131816;--panel:#1a1f1c;--panel2:#222824;--line:#2c332e;--text:#eef2ee;--muted:#9aa8a0;--accent:#1db584;--accent-dark:#159970;--accent-soft:#16382d;--bot-bg:#1a1f1c;--chip:#1e2521;--shadow:0 8px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
+/* top bar */
+.topbar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);z-index:20}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.topbar h1{font-size:16px;line-height:1;margin:0;font-weight:900;white-space:nowrap}
+.topbar p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);color:var(--accent);padding:6px 10px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+/* mode bar */
+.modebar{flex-shrink:0;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--bg);scrollbar-width:none}
+.modebar::-webkit-scrollbar{display:none}
+.mode{flex-shrink:0;border:1.5px solid var(--line);background:var(--chip);padding:8px 14px;border-radius:999px;font-weight:800;font-size:13.5px;display:flex;gap:6px;align-items:center}
+.mode.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+/* chat */
+.chat{flex:1;overflow-y:auto;padding:16px 12px 10px;scroll-behavior:smooth}
+.chat-inner{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:9px;max-width:92%}
+.msg.bot{align-self:flex-start}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+.bot .msg-avatar{background:var(--accent);color:#fff}
+.user .msg-avatar{background:#222;color:#fff}
+@media(prefers-color-scheme:dark){.user .msg-avatar{background:#e8e8e8;color:#111}}
+.bubble{padding:12px 14px;border-radius:18px;line-height:1.65;font-size:15px;word-break:break-word}
+.bot .bubble{background:var(--bot-bg);border:1px solid var(--line);border-top-right-radius:6px;box-shadow:var(--shadow)}
+.user .bubble{background:var(--user-bg);color:#fff;border-top-left-radius:6px;border-top-right-radius:18px}
+.bubble p{margin:0 0 8px}.bubble p:last-child{margin-bottom:0}
+.bubble ul{margin:6px 0;padding-inline-start:18px}
+.bubble small{color:var(--muted);font-size:12.5px}
+.user .bubble small{color:#d6f0e6}
+.time{font-size:11px;color:var(--muted);margin-top:4px}
+.user .time{text-align:left}
+/* cards inside chat */
+.card-in-chat{margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+.card-in-chat img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#000}
+.card-body{padding:12px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;border-radius:999px;padding:9px 14px;font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;min-height:38px;text-decoration:none}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-dark{background:var(--text);color:var(--bg)}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+.btn-sm{padding:7px 11px;font-size:12.5px;min-height:34px}
+.btn:disabled{opacity:.5}
+/* typing */
+.typing{display:flex;gap:5px;padding:14px 16px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+/* suggestions */
+.suggest{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.suggest button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700}
+/* scenes */
+.scene-mini{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:var(--panel)}
+.scene-mini b{font-size:13.5px}
+.scene-mini p{font-size:13px;color:var(--muted);margin:4px 0}
+.scene-mini img{width:100%;border-radius:10px;margin-top:8px;aspect-ratio:16/9;object-fit:cover}
+/* gallery strip */
+.strip{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.strip img{width:96px;height:64px;object-fit:cover;border-radius:10px;border:2px solid var(--line);flex-shrink:0;cursor:pointer}
+.strip img.sel{border-color:var(--accent)}
+/* composer */
+.composer-wrap{flex-shrink:0;background:var(--panel);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.composer{max-width:820px;margin:0 auto}
+.quickrow{display:flex;gap:7px;overflow-x:auto;padding-bottom:9px;scrollbar-width:none}
+.quickrow::-webkit-scrollbar{display:none}
+.quick{flex-shrink:0;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--panel2);padding:6px 10px;border-radius:999px}
+.inputbox{display:flex;gap:8px;align-items:flex-end;background:var(--bg);border:1.5px solid var(--line);border-radius:22px;padding:6px}
+.inputbox:focus-within{border-color:var(--accent)}
+.inputbox textarea{flex:1;border:0;background:transparent;resize:none;max-height:110px;min-height:42px;padding:10px 8px;font-size:15.5px;line-height:1.5;color:var(--text);outline:none}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.send:disabled{opacity:.45}
+.attach{width:42px;height:42px;border-radius:50%;border:0;background:transparent;font-size:19px;flex-shrink:0}
+.hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:7px;line-height:1.4}
+/* drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+.overlay.open{display:block}
+.drawer{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(92vw,400px);background:var(--panel);z-index:50;display:none;overflow-y:auto;padding:18px;box-shadow:var(--shadow)}
+.drawer.open{display:block}
+.drawer h2{margin:0 0 4px;font-size:19px}
+.drawer h3{margin:20px 0 6px;font-size:15px}
+.drawer label{font-size:13px;font-weight:700;display:block;margin:12px 0 5px}
+.drawer input,.drawer select,.drawer textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--text);font-size:14px}
+.notice{border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);background:var(--accent-soft);border-radius:12px;padding:11px;font-size:13px;line-height:1.6;margin-top:10px}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;font-size:13.5px;z-index:60;display:none;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+progress{width:100%;height:8px}
+audio,video{width:100%;border-radius:12px;margin-top:8px}
+.kpi{display:flex;gap:8px}
+.kpi div{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi strong{display:block;font-size:18px}
+.tpl-grid{display:grid;gap:10px;margin-top:8px}
+.tpl-item{border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--panel)}
+.tpl-item b{font-size:14px}.tpl-item p{font-size:12.5px;color:var(--muted);margin:4px 0}
+@media(min-width:700px){.msg{max-width:78%}.chat{padding:20px 16px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="avatar">✦</div>
+    <div style="min-width:0">
+      <h1>مساعد التصميم</h1>
+      <p id="statusLine">متصل • اكتب طلبك وهنفذه فورًا</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span class="pill" id="pointsPill">💎 <span id="pointsVal">100</span> نقطة</span>
+    <button class="icon-btn" id="btnDrawer" aria-label="الإعدادات والحساب">⚙️</button>
+  </div>
+</header>
+
+<div class="modebar" id="modeBar">
+  <button class="mode active" data-mode="auto">✨ تلقائي — افهم قصدي</button>
+  <button class="mode" data-mode="image">🖼️ صورة</button>
+  <button class="mode" data-mode="script">🎬 سيناريو وفيديو</button>
+  <button class="mode" data-mode="aivideo">🎥 فيديو AI</button>
+  <button class="mode" data-mode="music">🎵 موسيقى</button>
+  <button class="mode" data-mode="text">✍️ كتابة ومهارات</button>
+</div>
+
+<main class="chat" id="chatScroll">
+  <div class="chat-inner" id="chatInner"></div>
+</main>
+
+<div class="composer-wrap">
+  <div class="composer">
+    <div class="quickrow" id="quickRow">
+      <button class="quick" data-q="صمم لي صورة سينمائية لرجل غامض في شارع قديم سنة 1950">🖼️ مثال صورة</button>
+      <button class="quick" data-q="اعمل لي سيناريو فيديو 5 مشاهد عن مسافر عبر الزمن ظهر في القاهرة">🎬 سيناريو فيديو</button>
+      <button class="quick" data-q="ولّد فيديو: حركة كاميرا بطيئة فوق مدينة قديمة وقت الغروب وسحب بتتحرك في السما">🎥 مثال فيديو AI</button>
+      <button class="quick" data-q="ولد لي لحن شرقي هادي على مقام الراست بالعود">🎵 لحن شرقي</button>
+      <button class="quick" data-q="وريني قوالب برومبتات جاهزة للإعلانات">📚 القوالب الجاهزة</button>
+      <button class="quick" data-q="اديني 5 أفكار فيديوهات ترند لقناة علمية">🔥 أفكار ترند</button>
+      <button class="quick" data-q="كام نقطة فاضلة عندي وايه الباقات؟">💎 نقاطي وباقتي</button>
+      <button class="quick" id="quickQuality">🎚️ جودة الصور</button>
+      <button class="quick" id="quickMuse" style="background:var(--text);color:var(--bg);border-color:var(--text);font-weight:800">✦ ولّد بجودة Muse</button>
+    </div>
+    <div class="inputbox">
+      <button class="attach" id="btnAttach" title="ارفع صورة">📎</button>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <textarea id="userInput" rows="1" placeholder="اطلب أي حاجة… مثال: صمم صورة، اعمل سيناريو، ولّد لحن، حوّل صوري لفيديو"></textarea>
+      <button class="send" id="btnSend" aria-label="إرسال">↑</button>
+    </div>
+    <div class="hint">المساعد بينفذ داخل الشات: صور من Pollinations بأعلى جودة افتراضيًا (Flux + تحسين تلقائي للوصف + أعلى دقة) وبتتولد فورًا من غير أي مفتاح • فيديو متحرك من صورك داخل المتصفح من غير مفتاح • موسيقى بـ Web Audio • كل عملية بتخصم نقاط بسيطة<br><span style="opacity:.85">💡 تلميح اختياري: إضافة مفتاح مجاني من الإعدادات (Gemini أو Hugging Face) تعتبر ترقية تحسّن الجودة والحدود — لكنها مش مطلوبة أبدًا والتوليد شغال من غيرها.</span></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="الإعدادات">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h2>حسابي والإعدادات</h2>
+    <button class="icon-btn" id="btnCloseDrawer">✕</button>
+  </div>
+  <p style="color:var(--muted);font-size:13.5px;margin:0">كل حاجة بتتحكم فيها من هنا، والشات هو واجهة التنفيذ الأساسية.</p>
+
+  <h3>💎 رصيدي وباقتي</h3>
+  <div class="kpi">
+    <div><strong id="dPoints">100</strong><span style="font-size:12px;color:var(--muted)">نقطة متبقية</span></div>
+    <div><strong id="dPlan">مجانية</strong><span style="font-size:12px;color:var(--muted)">الباقة</span></div>
+    <div><strong>30 يوم</strong><span style="font-size:12px;color:var(--muted)">الصلاحية</span></div>
+  </div>
+  <div class="notice"><b>الباقات:</b> مجانية 100 نقطة • تجريبية 49ج — 150 نقطة / 14 يوم • شهرية 149ج — 600 نقطة / 30 يوم<br><b>التكلفة:</b> صورة 5 • سيناريو 0 • فيديو 20 • موسيقى 5 نقاط. للشحن تواصل مع مالك البرنامج ويفعّل لك من لوحة الأدمن.</div>
+  <label>اسمك</label><input id="accName" placeholder="اسمك">
+  <label>إيميلك</label><input id="accEmail" placeholder="you@email.com" dir="ltr" style="text-align:left">
+  <button class="btn btn-accent" id="btnSaveAcc" style="width:100%;justify-content:center;margin-top:12px">حفظ حسابي</button>
+
+  <h3>🔑 ترقية اختيارية — مفاتيح مجانية (مش مطلوبة أبدًا)</h3>
+  <p style="font-size:13px;color:var(--muted)">التوليد شغال فورًا من غير أي مفتاح: الصور من Pollinations، والفيديو من تحويل صورك لفيديو متحرك داخل المتصفح. الخانات اللي تحت ترقية اختيارية بس — لو حطيت مفتاح مجاني هيتستخدم، ولو سيبتها فاضية التوليد هيكمل عادي ومش هيتطلب منك مفتاح في أي خطوة. المفاتيح بتتخزن في جلسة المتصفح بس وبتتشال بقفل الصفحة.</p>
+  <div class="notice"><b>ترتيب التوليد والتبديل التلقائي:</b><br>🖼️ <b>الصور:</b> Pollinations أولًا ودايمًا (من غير مفتاح) ← وبعده كترقية اختيارية لو حطيت مفاتيح: Google Gemini Imagen ← Hugging Face بنماذج FLUX وStable Diffusion.<br>🎥 <b>الفيديو:</b> من غير مفتاح بيتحاول توليد فيديو حقيقي بالنماذج مفتوحة المصدر Wan2.1 وLTX-Video المستضافة مجانًا على Hugging Face (في الطابور)، ولو الاستضافة وقفت بيكمل تلقائيًا بتحويل الصور المولدة لفيديو متحرك داخل المتصفح (زوم وتحريك وانتقالات). وبمفتاحك المجاني حدود الاستضافة أوسع، وAgnes (agnes-video-v2.0) ترقية اختيارية بالمفتاح.</div>
+  <label>مفتاح Pollinations للصور — مجاني أو مدفوع (بيلغي حد الانتظار)</label><input type="password" id="polToken" placeholder="مفتاحك من enter.pollinations.ai" dir="ltr" style="text-align:left">
+  <p style="font-size:12.5px;color:var(--muted);margin:5px 0 0;line-height:1.6">من غير مفتاح، خدمة الصور المجانية بتسمح بصورة واحدة كل 45 ثانية لكل شبكة — البرنامج بينتظر وبيكمّل التوليد تلقائيًا مع عدّاد ظاهر في الشات. بالمفتاح التوليد بيبقى فوري وورا بعضه من غير حد، والمفتاح المدفوع بيديك كمان أولوية وجودة أعلى من الخطة المجانية.</p>
+  <label>مفتاح Google Gemini — لصور Imagen (مجاني من AI Studio)</label><input type="password" id="gemKey" placeholder="AIza..." dir="ltr" style="text-align:left">
+  <div class="notice"><b>خطوات الحصول على مفتاح Gemini مجانًا — من غير بطاقة بنكية:</b><br>1) افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a><br>2) سجّل دخول بحساب Google بتاعك ووافق على الشروط<br>3) دوس «Create API key» واختار مشروع جاهز أو اعمل مشروع جديد<br>4) انسخ المفتاح والصقه في الخانة اللي فوق — صور Imagen هتشتغل عندك ضمن الحد المجاني، ولو الحد خلص البرنامج هيبدّل تلقائيًا لمزوّد تاني</div>
+  <label>توكن Hugging Face — صور FLUX وSD + فيديو Wan2.1 وLTX وCogVideoX</label><input type="password" id="hfToken" placeholder="hf_..." dir="ltr" style="text-align:left">
+  <p style="font-size:12.5px;color:var(--muted);margin:5px 0 0;line-height:1.6">توكن مجاني: اعمل حساب على huggingface.co وبعدين افتح <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Settings ← Access Tokens</a> واعمل توكن جديد بصلاحية Inference والصقه هنا. التوكن بيغذّي صورتين: توليد الصور بنماذج FLUX.1 وStable Diffusion، وتوليد الفيديو بنماذج Wan2.1 وLTX-Video وCogVideoX عبر router.huggingface.co.</p>
+  <label>مفتاح Agnes AI — فيديو agnes-video-v2.0</label><input type="password" id="agnesKey" placeholder="sk-..." dir="ltr" style="text-align:left">
+  <p style="font-size:12.5px;color:var(--muted);margin:5px 0 0;line-height:1.6">مفتاح مجاني: اعمل حساب على <a href="https://platform.agnes-ai.com/" target="_blank" rel="noopener">platform.agnes-ai.com</a> وخد مفتاح API من لوحتك والصقه هنا، وهيبقى بديل تلقائي لتوليد الفيديو لو Hugging Face وقف.</p>
+  <label>Google Client ID (للإيميل والتقويم)</label><input type="password" id="gClient" placeholder="xxxx.apps.googleusercontent.com" dir="ltr" style="text-align:left">
+  <div class="notice">🛡️ متشاركش أي مفتاح أو كلمة سر أدمن مع حد. البرنامج مش بيطلب بيانات بطاقات أبدًا، والدفع دايمًا على موقع الخدمة نفسها بإيدك.<br>⚠️ <b>مهم:</b> استخدم مفاتيحك الخاصة بس اللي عملتها بنفسك من المواقع الرسمية اللي فوق. أي مفتاح منشور على GitHub أو أي موقع تاني هو مفتاح مسرّب لشخص تاني — بيتلغي بسرعة وممكن يعرّض حسابك والبرنامج للحظر، وعشان كده البرنامج مش بيحتوي أي مفاتيح جاهزة من النوع ده.</div>
+
+  <h3>🌐 مصادر مفتوحة المصدر</h3>
+  <p style="font-size:13px;color:var(--muted);line-height:1.7">البرنامج مبني على مشاريع مفتوحة المصدر حقيقية ومنشورة على GitHub:</p>
+  <div class="notice" style="line-height:1.8">
+    🖼️ <b>Pollinations</b> — مصدر توليد الصور الافتراضي هنا، شغال من غير أي مفتاح:<br><a href="https://github.com/pollinations/pollinations" target="_blank" rel="noopener" dir="ltr">github.com/pollinations/pollinations</a><br>
+    🎥 <b>Wan2.1</b> — نموذج توليد فيديو مفتوح المصدر من فريق Wan-Video:<br><a href="https://github.com/Wan-Video/Wan2.1" target="_blank" rel="noopener" dir="ltr">github.com/Wan-Video/Wan2.1</a><br>
+    🎥 <b>LTX-Video</b> — نموذج توليد فيديو مفتوح المصدر من Lightricks:<br><a href="https://github.com/Lightricks/LTX-Video" target="_blank" rel="noopener" dir="ltr">github.com/Lightricks/LTX-Video</a>
+  </div>
+  <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0;line-height:1.7"><b>ليه التوليد بيتم عبر استضافة؟</b> نماذج الفيديو دي بتحتاج سيرفر GPU قوي عشان تشتغل، ومتصفحك مش هيقدر يشغّلها محليًا — عشان كده البرنامج بيستدعي النسخ المستضافة منها مجانًا على Hugging Face (Spaces / Inference) من غير مفتاح مدفوع. المقابل إن التوليد ممكن يستنى في الطابور ويتأخر وقت الزحام، وهتظهر لك رسائل حالة في الشات أثناء الانتظار والتوليد، ولو الاستضافة وقفت البرنامج بيكمل تلقائيًا بالفيديو المتحرك من صورك داخل المتصفح.</p>
+
+  <h3>🎛️ تفضيلات سريعة</h3>
+  <label>جودة الصور — الافتراضي: أعلى جودة (Flux + تحسين الوصف + أعلى دقة) عبر Pollinations من غير أي مفتاح</label>
+  <select id="prefQuality"><option value="max">🏆 أعلى جودة متاحة — نموذج Flux + تحسين الوصف + دقة أعلى ×1.5 (أبطأ)</option><option value="balanced">⚖️ متوازنة — نموذج Flux بالدقة المختارة تحت</option><option value="fast">⚡ سريعة — نموذج Turbo (جودة أقل وسرعة أعلى)</option></select>
+  <div class="notice"><b>بصراحة عن الجودة:</b> جودة توليد صور Muse نفسها مش ممكن تتنسخ جوه صفحة مستقلة، لأن نموذج صور Muse بيشتغل على سيرفرات Muse بس ومش متاح لأي موقع خارجي. أعلى جودة تقدر توصلها هنا بتيجي من المزودات المجانية اللي فوق (Pollinations بنموذج Flux، وHugging Face بنماذج FLUX وStable Diffusion، وGoogle Imagen بمفتاحك المجاني من AI Studio)، والبرنامج بيبدّل بينهم تلقائيًا لو واحد فيهم وقف أو حدّه خلص.</div>
+  <label>أبعاد الصور الافتراضية</label>
+  <select id="prefSize"><option value="1280x720">عريض 16:9 — للفيديو</option><option value="1024x1024">مربع — سوشيال</option><option value="720x1280">طولي — ريلز</option></select>
+  <label>ستايل الصور</label>
+  <select id="prefStyle"><option value=", cinematic film still, photorealistic, dramatic lighting">سينمائي واقعي</option><option value=", documentary photography, natural light">وثائقي</option><option value=", luxury product advertisement, studio lighting, premium">إعلان منتج</option><option value=", digital painting, vibrant, detailed illustration">رسم رقمي</option><option value="">بدون ستايل</option></select>
+  <label>مقام الموسيقى الافتراضي</label>
+  <select id="prefScale"><option value="rast">راست</option><option value="hijaz">حجاز</option><option value="bayati">بياتي</option><option value="kurd">كرد</option><option value="major">ماجور غربي</option><option value="minor">ماينور غربي</option></select>
+
+  <h3>🔐 لوحة الأدمن</h3>
+  <p style="font-size:13px;color:var(--muted)">للأدمن فقط: تعيين كلمة سر مشفرة SHA-256، قفل بعد 5 محاولات غلط، وجلسة 30 دقيقة.</p>
+  <label>كلمة سر أدمن جديدة</label><input type="password" id="adminNew" autocomplete="new-password">
+  <button class="btn btn-dark" id="btnSetAdmin" style="width:100%;justify-content:center;margin-top:8px">تعيين كلمة السر</button>
+  <label>دخول الأدمن</label><input type="password" id="adminIn">
+  <button class="btn btn-ghost" id="btnAdminLogin" style="width:100%;justify-content:center;margin-top:8px">دخول لوحة التحكم</button>
+  <p id="adminMsg" style="font-size:13px;color:var(--muted)"></p>
+  <div id="adminArea" style="display:none">
+    <div class="notice"><b>أدوات الأدمن:</b> تقدر تزود نقاط للعميل الحالي أو تعيد تعبئة الباقة.<br><b>توليد الصور في جلسة الأدمن مفتوح بالكامل:</b> لا خصم نقاط، لا حد يومي، لا حد لعدد الصور داخل البرنامج — الحد الوحيد اللي ممكن يقابلك هو حد مزوّد الخدمة الخارجي نفسه (Pollinations)، والبرنامج بيتعامل معاه بالانتظار وإعادة المحاولة التلقائية.</div>
+    <button class="btn btn-accent" id="btnAdminTopup" style="width:100%;justify-content:center;margin-top:8px">+ إضافة 100 نقطة للحساب الحالي</button>
+  </div>
+
+  <h3>📧 حجوزات واتصالات</h3>
+  <p style="font-size:13px;color:var(--muted);line-height:1.6">اطلب في الشات زي «جهز لي حجز فندق في القاهرة» وهيجهز لك ملخص وروابط فتح المواقع. الاتصال المباشر بيفتح تطبيق التليفون على جهازك. المكالمات الآلية محتاجة حساب Twilio/Vapi وخادم وسيط — الشات هيجهز لك البيانات ويشرح الخطوة الجاية بصراحة.</p>
+</aside>
+
+<div class="toast" id="toast"></div>
+<canvas id="exportCanvas" width="1280" height="720" style="display:none"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+var state={mode:"auto",points:100,plan:"مجانية",gallery:[],scenes:[],selected:new Set(),adminHash:null,fails:0,lockUntil:0,authed:false};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},3000)}
+function nowTime(){var d=new Date();return d.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"})}
+function scrollDown(){setTimeout(function(){$("chatScroll").scrollTop=$("chatScroll").scrollHeight},40)}
+function updatePoints(){ $("pointsVal").textContent=state.authed?"∞ أدمن":state.points; $("dPoints").textContent=state.authed?"∞ — توليد صور مفتوح":state.points; $("dPlan").textContent=state.authed?"أدمن":state.plan; }
+function spend(n,label){ if(state.points<n){ addBot('<p>⚠️ <b>نقاطك مش كفاية</b> لـ '+esc(label)+' — محتاجة '+n+' نقطة ورصيدك '+state.points+'.</p><p>افتح ⚙️ الإعدادات فوق عشان تشوف الباقات، أو تواصل مع الأدمن للشحن وهتظهر النقاط هنا فورًا.</p>'); return false } state.points-=n; updatePoints(); return true }
+function refund(n){ state.points+=n; updatePoints(); }
+
+function addUser(text){
+  var wrap=document.createElement("div"); wrap.className="msg user";
+  wrap.innerHTML='<div class="msg-avatar">أنت</div><div><div class="bubble">'+esc(text).replace(/\n/g,"<br>")+'</div><div class="time">'+nowTime()+'</div></div>';
+  // fix avatar text size
+  wrap.querySelector(".msg-avatar").style.fontSize="10px"; wrap.querySelector(".msg-avatar").style.fontWeight="800";
+  $("chatInner").appendChild(wrap); scrollDown();
+}
+function addBot(html, opts){
+  opts=opts||{};
+  var wrap=document.createElement("div"); wrap.className="msg bot";
+  var inner=document.createElement("div");
+  inner.innerHTML='<div class="bubble">'+html+'</div><div class="time">'+nowTime()+'</div>';
+  var av=document.createElement("div"); av.className="msg-avatar"; av.textContent="✦";
+  wrap.appendChild(av); wrap.appendChild(inner);
+  $("chatInner").appendChild(wrap); scrollDown();
+  if(opts.onRender) opts.onRender(inner.querySelector(".bubble"));
+  return inner.querySelector(".bubble");
+}
+function addTyping(){
+  var wrap=document.createElement("div"); wrap.className="msg bot"; wrap.id="typingRow";
+  wrap.innerHTML='<div class="msg-avatar">✦</div><div class="bubble"><div class="typing" style="padding:0"><span></span><span></span><span></span></div><div id="waitNote" style="display:none;font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6"></div></div>';
+  $("chatInner").appendChild(wrap); scrollDown();
+}
+function setWaitNote(t){ var n=$("waitNote"); if(!n) return; if(t){ n.style.display="block"; n.textContent=t; scrollDown(); } else { n.style.display="none"; } }
+function waitMsg(s){ return s>=20 ? ("⏳ الخدمة المجانية حدّها صورة واحدة كل 45 ثانية — هكمّل التوليد تلقائيًا كمان "+s+" ثانية، سيب الشات مفتوح") : ("⏳ تأخير بسيط من الخدمة — إعادة المحاولة تلقائيًا كمان "+s+" ثواني"); }
+function removeTyping(){ var t=$("typingRow"); if(t)t.remove(); }
+
+function suggestionsHTML(items){
+  return '<div class="suggest">'+items.map(function(x){return '<button data-sug="'+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div>';
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-sug]"); if(b){ $("userInput").value=b.getAttribute("data-sug"); handleSend(); }
+  var qb=e.target.closest("[data-q]"); // handled separately below
+});
+
+/* ---------- modes & composer ---------- */
+document.querySelectorAll(".mode").forEach(function(b){ b.addEventListener("click",function(){ document.querySelectorAll(".mode").forEach(function(x){x.classList.remove("active")}); b.classList.add("active"); state.mode=b.dataset.mode; var ph={auto:"اطلب أي حاجة… مثال: صمم صورة، اعمل سيناريو، ولّد لحن",image:"اوصف الصورة اللي عايزها…",script:"احكي فكرة الفيديو أو القصة…",aivideo:"اوصف مشهد الفيديو اللي عايز تولّده بالذكاء الاصطناعي…",music:"اوصف اللحن أو اختار مقام… مثال: لحن حجاز حزين بالعود",text:"اكتب اللي عايز أكتبه أو ألخّصه أو أحوّله لجدول…"}; $("userInput").placeholder=ph[state.mode]||ph.auto; $("userInput").focus(); })});
+document.querySelectorAll(".quick").forEach(function(b){ b.addEventListener("click",function(){ if(!b.dataset.q) return; $("userInput").value=b.dataset.q; handleSend(); })});
+$("quickQuality").addEventListener("click",function(){ openDrawer(true); toast("اختار جودة الصور من «تفضيلات سريعة» 🎚️"); });
+
+/* ---------- Muse quality handoff ----------
+   Honest by design: Muse's image models run only on Muse's own servers and
+   there is NO programmatic/API connection available to them from any external
+   program — this studio cannot and does not claim a direct connection. The
+   button instead copies the current image description and opens Muse itself
+   (muse.ai) in a new tab, so the user generates the image inside Muse and
+   brings it back here via the 📎 attach button. */
+var lastImagePrompt="";
+function openMuseQuality(promptText){
+  var p=String(promptText||lastImagePrompt||($("userInput")?$("userInput").value.trim():"")||"").trim();
+  /* open the tab synchronously inside the click gesture so popup blockers allow it */
+  try{ window.open("https://muse.ai","_blank","noopener"); }catch(e){}
+  if(p && navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(p).catch(function(){}); }
+  if(p) toast("اتنسخ وصف الصورة واتفتح Muse في تبويب جديد ✦");
+  addBot('<p>✦ <b>ولّد بجودة Muse</b></p><p>نماذج Muse تعمل على سيرفرات Muse فقط، ولا يوجد اتصال برمجي متاح لها من أي برنامج خارجي — عشان كده الزر ده مش بيولّد من سيرفرات Muse من داخل الاستوديو، لكنه بينقلك لتوليد الصورة في Muse نفسها'+(p?'، ونسخنا وصف صورتك تلقائيًا عشان تلصقه هناك: <b>'+esc(p.slice(0,90))+'</b>':' — اكتب وصف الصورة في خانة الكتابة الأول وبعدين دوس الزر عشان يتنسخ تلقائيًا')+'.</p><p>بعد ما تولّد الصورة في Muse، ارجع هنا وارفعها من زر 📎 — هتتضاف لمعرضك وتقدر تحوّلها لفيديو متحرك على طول.</p>');
+}
+$("quickMuse").addEventListener("click",function(){ openMuseQuality(); });
+var ta=$("userInput");
+ta.addEventListener("input",function(){ ta.style.height="auto"; ta.style.height=Math.min(110,ta.scrollHeight)+"px"; $("btnSend").disabled=!ta.value.trim(); });
+ta.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); handleSend(); }});
+$("btnSend").addEventListener("click",handleSend);
+$("btnSend").disabled=true;
+
+/* drawer */
+function openDrawer(o){ $("drawer").classList.toggle("open",o); $("overlay").classList.toggle("open",o); }
+$("btnDrawer").addEventListener("click",function(){openDrawer(true)});
+$("btnCloseDrawer").addEventListener("click",function(){openDrawer(false)});
+$("overlay").addEventListener("click",function(){openDrawer(false)});
+$("btnSaveAcc").addEventListener("click",function(){ toast("اتحفظ حسابك في الجلسة دي ✅"); openDrawer(false); addBot("<p>تمام يا "+esc($("accName").value||"صديقي")+" 👋 حسابك جاهز. اطلب أي تصميم أو فيديو أو لحن وهنفذه هنا في الشات.</p>"); });
+
+/* ---------- image generation ----------
+   Pollinations free tier allows only 1 image every 45 seconds per IP and
+   answers HTTP 402 (FREE_LIMIT) with a "Retry after Ns" message. So all
+   image requests are serialized through one queue: a 402/429 is parsed for
+   its retry delay, the chat shows a live countdown, and the request retries
+   automatically until it gets a real image. Only responses whose
+   content-type is an actual image are accepted — never an error body. */
+var imgQueue=Promise.resolve(), lastImgAt=0;
+function sleepMs(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function polToken(){ var el=$("polToken"); return el ? el.value.trim() : ""; }
+function countdownWait(sec,onWait){
+  return new Promise(function(res){
+    var left=Math.max(1,Math.round(sec));
+    if(onWait) onWait(left);
+    var iv=setInterval(function(){ left--; if(onWait) onWait(Math.max(left,0)); if(left<=0){ clearInterval(iv); res(); } },1000);
+  });
+}
+function qualitySettings(){
+  var q=($("prefQuality")&&$("prefQuality").value)||"max";
+  var parts=$("prefSize").value.split("x"); var w=parseInt(parts[0],10)||1280, h=parseInt(parts[1],10)||720;
+  if(q==="fast") return {model:"turbo",w:w,h:h,enhance:false};
+  if(q==="balanced") return {model:"flux",w:w,h:h,enhance:false};
+  /* max: best free model (Flux) + prompt enhancement + 1.5x resolution */
+  return {model:"flux",w:Math.round(w*1.5),h:Math.round(h*1.5),enhance:true};
+}
+function fetchImageOnce(prompt){
+  var qs=qualitySettings();
+  var style=$("prefStyle").value;
+  var seed=Math.floor(Math.random()*999999);
+  var tk=polToken();
+  var url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt+style)+"?width="+qs.w+"&height="+qs.h+"&seed="+seed+"&nologo=true&model="+qs.model+(qs.enhance?"&enhance=true":"")+(tk?"&token="+encodeURIComponent(tk):"");
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var to=ctrl?setTimeout(function(){ ctrl.abort(); },120000):null;
+  function done(){ if(to) clearTimeout(to); }
+  return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+    var ct=r.headers.get("content-type")||"";
+    if(r.ok && ct.indexOf("image/")===0){
+      return r.blob().then(function(b){ done(); if(!b||b.size<3000) throw {waitSec:10}; return URL.createObjectURL(b); });
+    }
+    return r.text().then(function(txt){
+      done();
+      var m=/[Rr]etry after (\d+)\s*s/.exec(txt||"");
+      var hdr=parseInt(r.headers.get("retry-after")||"0",10)||0;
+      var w=Math.max(m?parseInt(m[1],10):0,hdr);
+      if(!w) w=(r.status===402||r.status===429)?45:10;
+      throw {waitSec:Math.min(w+3,90)};
+    });
+  }).catch(function(e){
+    done();
+    if(e && typeof e.waitSec==="number") throw e;
+    throw {waitSec:12};
+  });
+}
+function genWithRetries(prompt,onWait){
+  var attempts=0;
+  function attempt(){
+    attempts++;
+    /* Admin sessions and API-key holders skip the internal spacing entirely;
+       the only remaining limit is the provider's own (handled by 402 retries). */
+    var spacing=(polToken()||state.authed)?0:Math.max(0,6000-(Date.now()-lastImgAt));
+    return sleepMs(spacing).then(function(){ return fetchImageOnce(prompt); }).then(function(src){
+      lastImgAt=Date.now(); if(onWait) onWait(0); return src;
+    }).catch(function(e){
+      if(attempts>=8) throw new Error("img-limit");
+      return countdownWait((e&&e.waitSec)||15,onWait).then(attempt);
+    });
+  }
+  return attempt();
+}
+/* ---------- extra image providers: Gemini Imagen + Hugging Face ----------
+   Only the user's own free keys are used (entered in Settings). No shared or
+   leaked keys anywhere. Each provider throws on any failure and the caller
+   fails over to the next provider automatically. */
+function gemKey(){ var el=$("gemKey"); return el ? el.value.trim() : ""; }
+function hfToken(){ var el=$("hfToken"); return el ? el.value.trim() : ""; }
+function agnesKeyVal(){ var el=$("agnesKey"); return el ? el.value.trim() : ""; }
+function aspectFromSize(){ var v=$("prefSize").value; if(v==="1024x1024") return "1:1"; if(v==="720x1280") return "9:16"; return "16:9"; }
+function b64ToObjUrl(b64,mime){ var bin=atob(b64); var arr=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); return URL.createObjectURL(new Blob([arr],{type:mime||"image/png"})); }
+function fetchTimeout(url,opts,ms){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var to=ctrl?setTimeout(function(){ ctrl.abort(); },ms||90000):null;
+  var o={}; if(opts) for(var k in opts) o[k]=opts[k];
+  if(ctrl) o.signal=ctrl.signal;
+  return fetch(url,o).then(function(r){ if(to)clearTimeout(to); return r; },function(e){ if(to)clearTimeout(to); throw e; });
+}
+function geminiImageOnce(prompt,model){
+  var body={instances:[{prompt:prompt}],parameters:{sampleCount:1,aspectRatio:aspectFromSize()}};
+  return fetchTimeout("https://generativelanguage.googleapis.com/v1beta/models/"+model+":predict",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":gemKey()},body:JSON.stringify(body)},120000).then(function(r){
+    if(!r.ok) throw new Error("gemini-"+r.status);
+    return r.json();
+  }).then(function(j){
+    var p=j&&j.predictions&&j.predictions[0];
+    if(!p||!p.bytesBase64Encoded) throw new Error("gemini-empty");
+    return b64ToObjUrl(p.bytesBase64Encoded,p.mimeType||"image/png");
+  });
+}
+function geminiImage(prompt){
+  var models=["imagen-4.0-generate-001","imagen-3.0-generate-002"];
+  var chain=Promise.reject(new Error("start"));
+  models.forEach(function(m){ chain=chain.catch(function(){ return geminiImageOnce(prompt,m); }); });
+  return chain;
+}
+function hfImageTry(prompt,model,tries){
+  return fetchTimeout("https://router.huggingface.co/hf-inference/models/"+model,{method:"POST",headers:{"Authorization":"Bearer "+hfToken(),"Content-Type":"application/json"},body:JSON.stringify({inputs:prompt})},120000).then(function(r){
+    var ct=r.headers.get("content-type")||"";
+    if(r.ok && ct.indexOf("image/")===0){
+      return r.blob().then(function(b){ if(!b||b.size<3000) throw new Error("hf-small"); return URL.createObjectURL(b); });
+    }
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      /* 503 = model still loading on HF servers: wait the estimated time and retry */
+      if(r.status===503 && tries>0){
+        var w=Math.min(Math.ceil((j&&j.estimated_time)||20),60);
+        return sleepMs(w*1000).then(function(){ return hfImageTry(prompt,model,tries-1); });
+      }
+      throw new Error("hf-"+r.status);
+    });
+  });
+}
+function hfImage(prompt){
+  var models=["black-forest-labs/FLUX.1-schnell","black-forest-labs/FLUX.1-dev","stabilityai/stable-diffusion-xl-base-1.0"];
+  var chain=Promise.reject(new Error("start"));
+  models.forEach(function(m){ chain=chain.catch(function(){ return hfImageTry(prompt,m,2); }); });
+  return chain;
+}
+/* Failover chain: Pollinations FIRST and always (keyless, open, default —
+   generates immediately with no key and keeps its 45s-limit countdown +
+   auto-retry). Gemini / Hugging Face are OPTIONAL upgrades only: they are
+   tried as fallbacks only when the user has entered their own free key.
+   No key is ever required and generation never stops for a missing key.
+   Resolves {src, via} so the chat can say which provider produced the image. */
+function genImageFailover(prompt,onWait,onStatus){
+  var providers=[];
+  providers.push({name:"Pollinations",fn:function(){ return genWithRetries(prompt,onWait); }});
+  if(gemKey()) providers.push({name:"Google Gemini Imagen",fn:function(){ return geminiImage(prompt); }});
+  if(hfToken()) providers.push({name:"Hugging Face — FLUX",fn:function(){ return hfImage(prompt); }});
+  var i=0;
+  function next(){
+    if(i>=providers.length) return Promise.reject(new Error("all-image-providers-failed"));
+    var p=providers[i++];
+    if(onStatus) onStatus(p.name);
+    return p.fn().then(function(src){ return {src:src,via:p.name}; }).catch(function(){ return next(); });
+  }
+  return next();
+}
+function generateImageURL(prompt,onWait,onStatus){
+  var task=imgQueue.then(function(){ return genImageFailover(prompt,onWait,onStatus); });
+  imgQueue=task.then(function(){},function(){});
+  return task;
+}
+function doImage(prompt){
+  /* Admin: image generation is fully open — no points charged, no internal cap. */
+  if(!state.authed && !spend(5,"توليد صورة")) return;
+  lastImagePrompt=prompt;
+  addTyping();
+  generateImageURL(prompt,function(s){ setWaitNote(s>0?waitMsg(s):null); },function(name){ setWaitNote("🛰️ جاري التوليد عبر "+name+" — لو وقف هنبدّل تلقائيًا للمزوّد اللي بعده"); }).then(function(res){
+    var src=res.src;
+    removeTyping();
+    var id=Date.now(); state.gallery.unshift({id:id,src:src,prompt:prompt}); state.selected.add(id);
+    addBot('<p>خلصت صورتك ✅ اتولّدت عبر <b>'+esc(res.via)+'</b> — دي النتيجة لطلبك: <b>'+esc(prompt.slice(0,90))+'</b></p>',{onRender:function(bub){
+      var card=document.createElement("div"); card.className="card-in-chat";
+      card.innerHTML='<img src="'+src+'" alt="'+esc(prompt)+'"><div class="card-body"><div style="font-size:13px;color:var(--muted)">جاهزة للتحميل أو للتحويل لفيديو مع باقي صورك ('+state.gallery.length+' صورة في معرضك)</div><div class="card-actions"><a class="btn btn-accent btn-sm" href="'+src+'" download="design.png">⬇ تحميل الصورة</a><button class="btn btn-dark btn-sm" data-act="toVideo">🎞️ حوّل صوري لفيديو</button><button class="btn btn-ghost btn-sm" data-act="again">🔄 نسخة تانية</button><button class="btn btn-dark btn-sm" data-act="museQ">✦ ولّد بجودة Muse</button></div><div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6">✦ «ولّد بجودة Muse» بينسخ وصف الصورة دي ويفتح Muse في تبويب جديد — نماذج Muse شغالة على سيرفرات Muse بس ومفيش اتصال برمجي بيها من أي برنامج خارجي، فالتوليد بيتم هناك وبترجع بالصورة هنا من زر 📎.</div></div>';
+      card.querySelector('[data-act="toVideo"]').addEventListener("click",function(){ doVideoExport(); });
+      card.querySelector('[data-act="again"]').addEventListener("click",function(){ addUser("اعمل نسخة تانية من نفس الصورة"); doImage(prompt); });
+      card.querySelector('[data-act="museQ"]').addEventListener("click",function(){ openMuseQuality(prompt); });
+      bub.appendChild(card);
+    }});
+  }).catch(function(){ removeTyping(); if(!state.authed) refund(5); addBot("<p>جرّبت Pollinations وبدّلت تلقائيًا لأي مزوّد ترقية متاح، وكلهم مضغوطين أو واصلين لحدّهم المجاني المؤقت دلوقتي 😕</p><p>"+(state.authed?"أنت في جلسة أدمن فمفيش نقاط اتخصمت أصلًا.":"رجّعت لك الـ 5 نقاط كاملة.")+" جرّب تاني بعد دقيقة أو دقيقتين — مش محتاج أي مفتاح عشان تولّد.</p><p><small>💡 تلميح اختياري: إضافة مفتاح مجاني من ⚙️ الإعدادات (Gemini أو Hugging Face) تحسّن الجودة والحدود، لكنها مش مطلوبة أبدًا.</small></p>"); });
+}
+
+/* ---------- script / scenes ---------- */
+var SCENE_LIB=[
+ {t:"الظهور المفاجئ",p:"Photorealistic cinematic still, mysterious person appears suddenly in crowded old city street, shocked crowd, period clothing mismatch, golden dust, 35mm film",v:"تخيّل معايا… في وسط الزحمة ظهر شخص من العدم، وهدومه مش شبه أي حد حواليه."},
+ {t:"الدليل الغريب",p:"Cinematic macro, hands holding antique pocket watch and impossible photograph on wooden desk, detective lamp, film noir",v:"والدليل اللي معاه؟ حاجة مستحيل تكون موجودة في الزمن ده أصلاً."},
+ {t:"التحقيق",p:"1950s interrogation room cinematic still, detectives questioning calm mysterious man, hanging lamp, smoke, tense realism",v:"الشرطة حققت معاه ساعات، وكل إجابة كانت أغرب من اللي قبلها."},
+ {t:"اللحظة الفارقة",p:"Emotional cinematic close-up, traveler face in dramatic side light, realization, blurred crowd background, photorealistic",v:"وهنا قال معلومة واحدة بس… اتحققت بعدها بأيام بالحرف الواحد."},
+ {t:"الاختفاء",p:"Cinematic wide shot, mysterious figure walking into crowd at sunset and vanishing, long shadows, nostalgic grain",v:"وفي الآخر اختفى زي ما ظهر، وفضلت القصة لغز لحد النهاردة."}
+];
+function doScript(idea){
+  addTyping();
+  setTimeout(function(){
+    removeTyping();
+    state.scenes=SCENE_LIB.map(function(s){return {title:s.t,prompt:s.p+" — Story: "+idea,voice:s.v,image:null}});
+    var html='<p>عملت لك سيناريو <b>5 مشاهد</b> لفكرتك ✅<br><small>'+esc(idea)+'</small></p>';
+    state.scenes.forEach(function(s,i){ html+='<div class="scene-mini"><b>مشهد '+(i+1)+' — '+esc(s.title)+'</b><p>🎙️ '+esc(s.voice)+'</p><p dir="ltr" style="text-align:left;font-size:12px">'+esc(s.prompt.slice(0,140))+'…</p><div class="scene-img-slot"></div></div>'; });
+    html+='<div class="card-actions"><button class="btn btn-accent" data-act="genAll">🖼️ ولّد صور كل المشاهد (25 نقطة)</button><button class="btn btn-ghost" data-act="copyScript">📋 نسخ السيناريو</button></div>';
+    addBot(html,{onRender:function(bub){
+      bub.querySelector('[data-act="copyScript"]').addEventListener("click",function(){ var txt=state.scenes.map(function(s,i){return "مشهد "+(i+1)+": "+s.title+"\n"+s.voice+"\n"+s.prompt}).join("\n\n"); if(navigator.clipboard) navigator.clipboard.writeText(txt); toast("اتنسخ السيناريو ✅"); });
+      bub.querySelector('[data-act="genAll"]').addEventListener("click",function(e){
+        if(!state.authed && !spend(25,"توليد صور المشاهد")) return; var btn=e.target; btn.disabled=true; btn.textContent="⏳ جاري التوليد…";
+        var slots=bub.querySelectorAll(".scene-img-slot"); var chain=Promise.resolve(); var failed=0;
+        state.scenes.forEach(function(s,i){ chain=chain.then(function(){
+          btn.textContent="⏳ بيولّد صورة مشهد "+(i+1)+" من "+state.scenes.length+"…";
+          if(slots[i]) slots[i].innerHTML='<p style="font-size:12.5px;color:var(--muted)">⏳ جاري توليد صورة المشهد…</p>';
+          return generateImageURL(s.prompt,function(sec){ if(sec>0) btn.textContent="⏳ مشهد "+(i+1)+"/"+state.scenes.length+" — حد الخدمة المجانية، استكمال تلقائي كمان "+sec+" ثانية"; }).then(function(res){ s.image=res.src; var src=res.src; var gid=Date.now()+i; state.gallery.unshift({id:gid,src:src,prompt:s.title}); state.selected.add(gid); if(slots[i]) slots[i].innerHTML='<img src="'+src+'" alt="'+esc(s.title)+'">'; }).catch(function(){ failed++; if(slots[i]) slots[i].innerHTML='<p style="font-size:12.5px;color:var(--muted)">⚠️ صورة المشهد ده متولدتش — الخدمة المجانية مضغوطة.</p>'; });
+        }); });
+        chain.then(function(){
+          btn.textContent="✅ خلص توليد الصور";
+          if(failed && !state.authed) refund(failed*5);
+          var done=state.scenes.filter(function(s){return s.image}).length;
+          if(done) addBot('<p>اتولّد '+done+' من '+state.scenes.length+' صورة مشاهد 🎬'+(failed&&!state.authed?' ورجّعت لك نقاط الصور اللي متولدتش (5 نقاط لكل صورة).':'')+' عايز أصدّر لك الفيديو دلوقتي بالتعليق الصوتي؟</p><div class="card-actions"><button class="btn btn-accent" onclick="window.__exportVideo()">⬇ تصدير الفيديو (20 نقطة)</button></div>');
+          else addBot('<p>الخدمة المجانية مضغوطة ومفيش صور اتولدت 😕 '+(state.authed?'مفيش نقاط اتخصمت (جلسة أدمن) — جرّب تاني بعد شوية.':'رجّعت لك كل النقاط — جرّب تاني بعد شوية، التوليد شغال من غير أي مفتاح.')+'</p><p><small>💡 تلميح اختياري: مفتاح مجاني من الإعدادات يحسّن الحدود، لكنه مش مطلوب أبدًا.</small></p>');
+        });
+      });
+    }});
+  },700);
+}
+
+/* ---------- video export ---------- */
+function loadImg(src){return new Promise(function(res){var i=new Image();i.crossOrigin="anonymous";i.onload=function(){res(i)};i.onerror=function(){res(i)};i.src=src})}
+function speak(text){ if(!("speechSynthesis" in window))return; speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang="ar-EG"; u.rate=.95; var vs=speechSynthesis.getVoices(); var ar=vs.find(function(v){return v.lang&&v.lang.indexOf("ar")===0}); if(ar)u.voice=ar; speechSynthesis.speak(u); }
+function doVideoExport(){
+  var items=[];
+  var fromScenes=state.scenes.filter(function(s){return s.image});
+  if(fromScenes.length) items=fromScenes.map(function(s){return{src:s.image,voice:s.voice}});
+  else items=state.gallery.filter(function(g){return state.selected.has(g.id)}).map(function(g){return{src:g.src,voice:""}});
+  if(!items.length){ addBot("<p>لسه معندكش صور أحوّلها لفيديو. اطلب صورة الأول زي «صمم صورة…» أو ولّد سيناريو وولّد صوره، وبعدين قولي «حوّل لفيديو».</p>"+suggestionsHTML(["صمم صورة سينمائية لشارع قديم","اعمل سيناريو فيديو عن مسافر عبر الزمن"])); return; }
+  if(!spend(20,"تصدير فيديو")) return;
+  addBot('<p>تمام، بركّب لك الفيديو من '+items.length+' صورة… التصدير بيتم في الوقت الحقيقي جوه متصفحك، سيب الشات مفتوح 🎞️</p><progress max="100" value="0"></progress><p><small>جاري التصدير…</small></p>',{onRender:function(bub){
+    var prog=bub.querySelector("progress"); var status=bub.querySelector("small");
+    var cv=$("exportCanvas"); var ctx=cv.getContext("2d");
+    Promise.all(items.map(function(it){return loadImg(it.src)})).then(function(imgs){
+      var stream=cv.captureStream(30); var mime="video/webm;codecs=vp9"; if(!MediaRecorder.isTypeSupported(mime)) mime="video/webm"; if(MediaRecorder.isTypeSupported("video/mp4")) mime="video/mp4";
+      var rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}); var chunks=[]; rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+      var per=3500, total=per*items.length;
+      rec.onstop=function(){ var ext=mime.indexOf("mp4")>-1?"mp4":"webm"; var blob=new Blob(chunks,{type:mime}); var url=URL.createObjectURL(blob); bub.innerHTML='<p>✅ <b>الفيديو جاهز!</b> ('+(blob.size/1048576).toFixed(1)+' MB — '+ext.toUpperCase()+')</p><video controls src="'+url+'"></video><div class="card-actions"><a class="btn btn-accent" href="'+url+'" download="my-video.'+ext+'">⬇ تحميل الفيديو</a></div><p><small>التعليق الصوتي اتقرأ بصوت المتصفح أثناء التصدير. لو عايز الصوت جوه الملف نفسه، سجّل الشاشة بصوت الجهاز أو ضيفه في CapCut — ده حد تقني للمتصفحات.</small></p>'; scrollDown(); };
+      // narration
+      items.forEach(function(it,i){ if(it.voice) setTimeout(function(){speak(it.voice)}, i*per+200); });
+      rec.start(200); var start=performance.now();
+      function frame(now){ var el=now-start; var idx=Math.min(items.length-1,Math.floor(el/per)); var p=(el-idx*per)/per; var img=imgs[idx];
+        ctx.fillStyle="#000"; ctx.fillRect(0,0,cv.width,cv.height);
+        if(img&&img.width){ var sc=Math.max(cv.width/img.width,cv.height/img.height)*(1+p*0.14); var w=img.width*sc,h=img.height*sc; var panX=(p-0.5)*36*(idx%2? -1:1), panY=(p-0.5)*14; ctx.drawImage(img,(cv.width-w)/2+panX,(cv.height-h)/2+panY,w,h); /* crossfade into next image in the last 15% of the segment */ if(p>0.85 && idx<imgs.length-1 && imgs[idx+1]&&imgs[idx+1].width){ var nimg=imgs[idx+1]; var nsc=Math.max(cv.width/nimg.width,cv.height/nimg.height)*1.02; var nw=nimg.width*nsc,nh=nimg.height*nsc; ctx.globalAlpha=(p-0.85)/0.15; ctx.drawImage(nimg,(cv.width-nw)/2,(cv.height-nh)/2,nw,nh); ctx.globalAlpha=1; } }
+        if(items[idx]&&items[idx].voice){ ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillRect(0,cv.height-86,cv.width,86); ctx.fillStyle="#fff"; ctx.font="700 26px Cairo, sans-serif"; ctx.textAlign="center"; ctx.fillText(items[idx].voice.slice(0,60),cv.width/2,cv.height-34); }
+        prog.value=Math.min(100,el/total*100); if(status) status.textContent="تصدير… "+Math.round(Math.min(100,el/total*100))+"%";
+        if(el<total) requestAnimationFrame(frame); else setTimeout(function(){rec.stop()},150);
+      }
+      requestAnimationFrame(frame);
+    });
+  }});
+}
+window.__exportVideo=doVideoExport;
+
+/* ---------- AI video generation: open-source models on Hugging Face + Agnes ----------
+   Real text-to-video with OPEN-SOURCE models hosted for free on Hugging Face:
+   - LTX-Video by Lightricks (GitHub: Lightricks/LTX-Video)
+   - Wan2.1 by Wan-Video (GitHub: Wan-Video/Wan2.1)
+   - CogVideoX (fallback)
+   These models need a GPU server to run, so the studio calls the hosted
+   copies on Hugging Face (Spaces / Inference) via router.huggingface.co.
+   No PAID key is ever needed: with the user's free HF token the limits are
+   wider; without any token an anonymous attempt is made and the request
+   simply waits in the free queue (503 = model loading → wait + retry, with
+   live status messages in the chat). Agnes AI agnes-video-v2.0 (async task +
+   polling) runs only when the user entered their Agnes key.
+   If one provider fails, the next is tried automatically. */
+function hfVideoTry(prompt,model,tries,statusFn){
+  var headers={"Content-Type":"application/json"};
+  if(hfToken()) headers["Authorization"]="Bearer "+hfToken();
+  return fetchTimeout("https://router.huggingface.co/hf-inference/models/"+model,{method:"POST",headers:headers,body:JSON.stringify({inputs:prompt})},300000).then(function(r){
+    var ct=r.headers.get("content-type")||"";
+    if(r.ok && (ct.indexOf("video/")===0 || ct.indexOf("image/gif")===0)){
+      return r.blob().then(function(b){ if(!b||b.size<10000) throw new Error("hfvid-small"); return {url:URL.createObjectURL(b),gif:ct.indexOf("gif")>-1,via:"Hugging Face — "+model.split("/").pop()+" (مفتوح المصدر)"}; });
+    }
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      /* 503 = model still loading / waiting in the free queue: wait the
+         estimated time (with a live countdown status) and retry */
+      if(r.status===503 && tries>0){
+        var w=Math.min(Math.ceil((j&&j.estimated_time)||30),90);
+        if(statusFn) statusFn("⏳ نموذج "+model.split("/").pop()+" في الطابور / بيحمّل على سيرفرات Hugging Face — هنستنى "+w+" ثانية ونعيد المحاولة تلقائيًا…");
+        return sleepMs(w*1000).then(function(){ return hfVideoTry(prompt,model,tries-1,statusFn); });
+      }
+      /* 429 = free queue is busy: wait and retry once more */
+      if(r.status===429 && tries>0){
+        if(statusFn) statusFn("⏳ طابور الاستضافة المجانية زحمة دلوقتي — هنستنى 30 ثانية ونعيد المحاولة تلقائيًا…");
+        return sleepMs(30000).then(function(){ return hfVideoTry(prompt,model,tries-1,statusFn); });
+      }
+      throw new Error("hfvid-"+r.status);
+    });
+  });
+}
+function hfVideo(prompt,statusFn){
+  var models=[
+    {id:"Lightricks/LTX-Video",label:"LTX-Video من Lightricks (مفتوح المصدر — GitHub: Lightricks/LTX-Video)"},
+    {id:"Wan-AI/Wan2.1-T2V-14B",label:"Wan2.1 من Wan-Video (مفتوح المصدر — GitHub: Wan-Video/Wan2.1)"},
+    {id:"THUDM/CogVideoX-5b",label:"CogVideoX (مفتوح المصدر)"}
+  ];
+  var chain=Promise.reject(new Error("start"));
+  models.forEach(function(m){ chain=chain.catch(function(){ if(statusFn) statusFn("🎥 بنجرّب توليد الفيديو بنموذج "+m.label+" عبر الاستضافة المجانية على Hugging Face — ممكن يستنى في الطابور وقت الزحام…"); return hfVideoTry(prompt,m.id,2,statusFn); }); });
+  return chain;
+}
+function agnesVideo(prompt,statusFn){
+  var key=agnesKeyVal();
+  return fetchTimeout("https://apihub.agnes-ai.com/v1/videos",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model:"agnes-video-v2.0",prompt:prompt})},60000).then(function(r){
+    if(!r.ok) throw new Error("agnes-"+r.status);
+    return r.json();
+  }).then(function(j){
+    var d=(j&&j.data)||j||{};
+    var direct=d.url||d.video_url||(d.output&&d.output.url);
+    if(direct) return {url:direct,gif:false,via:"Agnes AI — agnes-video-v2.0"};
+    var vid=d.video_id||d.id||(j&&(j.video_id||j.id));
+    if(!vid) throw new Error("agnes-noid");
+    var tries=0;
+    function poll(){
+      tries++;
+      if(tries>36) throw new Error("agnes-timeout");
+      if(statusFn) statusFn("Agnes بيولّد الفيديو… بنستعلم عن النتيجة ("+tries+")");
+      return fetchTimeout("https://apihub.agnes-ai.com/agnesapi?video_id="+encodeURIComponent(vid),{headers:{"Authorization":"Bearer "+key}},60000).then(function(r){
+        if(!r.ok) throw new Error("agnes-poll-"+r.status);
+        return r.json();
+      }).then(function(s){
+        var sd=(s&&s.data)||s||{};
+        var url=sd.url||sd.video_url||(sd.output&&sd.output.url);
+        if(url) return {url:url,gif:false,via:"Agnes AI — agnes-video-v2.0"};
+        var st=String(sd.status||sd.state||"").toLowerCase();
+        if(st==="failed"||st==="error"||st==="cancelled") throw new Error("agnes-failed");
+        return sleepMs(10000).then(poll);
+      });
+    }
+    return sleepMs(5000).then(poll);
+  });
+}
+function doGenVideo(prompt){
+  prompt=(prompt||"").trim();
+  if(!prompt){ addBot("<p>اوصف لي مشهد الفيديو اللي عايز تولّده — مثال: «ولّد فيديو: كاميرا بتتحرك ببطء فوق مدينة قديمة وقت الغروب» 🎥</p>"); return; }
+  if(!hfToken() && !agnesKeyVal()){
+    /* Keyless flow — never ask for a key, never stop:
+       1) Try REAL AI video with the open-source models Wan2.1 (Wan-Video)
+          and LTX-Video (Lightricks) hosted for free on Hugging Face
+          (Spaces / Inference) — no paid key, queue waiting with live status.
+       2) If the free hosting is unavailable, fall back automatically to the
+          guaranteed default: an animated browser video built from the
+          generated images (zoom / pan / crossfade transitions). */
+    var slideshowFallback=function(){
+      var hasImgs=state.scenes.some(function(s){return s.image}) || state.gallery.some(function(g){return state.selected.has(g.id)});
+      addBot('<p>🎞️ هنكمل بالطريقة الافتراضية المضمونة اللي بتشتغل <b>من غير أي مفتاح</b>: تحويل الصور المولدة لفيديو متحرك داخل متصفحك (زوم وتحريك وانتقالات).</p><p><small>💡 تلميح اختياري بس: إضافة مفتاح مجاني من ⚙️ الإعدادات بتخلي توليد فيديو AI أسرع وحدوده أوسع — لكنها مش مطلوبة خالص وهنكمل من غيرها دلوقتي.</small></p>');
+      if(hasImgs){ setTimeout(function(){ doVideoExport(); },400); return; }
+      addTyping();
+      generateImageURL(prompt,function(s){ setWaitNote(s>0?waitMsg(s):null); },function(name){ setWaitNote("🖼️ بنولّد صورة للمشهد عبر "+name+" (من غير مفتاح) عشان نحوّلها لفيديو متحرك…"); }).then(function(res){
+        removeTyping();
+        var gid=Date.now(); state.gallery.unshift({id:gid,src:res.src,prompt:prompt}); state.selected.add(gid);
+        addBot('<p>اتولّدت صورة المشهد عبر <b>'+esc(res.via)+'</b> ✅ دلوقتي هركّبها في فيديو متحرك…</p>');
+        setTimeout(function(){ doVideoExport(); },400);
+      }).catch(function(){
+        removeTyping();
+        addBot("<p>خدمة الصور مضغوطة لحظياً — جرّب تاني بعد دقيقة، أو اطلب صورة الأول وبعدين قولي «حوّل لفيديو». مفيش مفتاح مطلوب في أي حالة.</p>");
+      });
+    };
+    if(!(state.authed || state.points>=20)){ slideshowFallback(); return; }
+    var kbub=addBot('<p>🎥 بولّد لك فيديو حقيقي من وصفك: <b>'+esc(prompt.slice(0,90))+'</b></p><p><small class="vid-status">بنجهّز النماذج مفتوحة المصدر…</small></p><p><small>هنستخدم النماذج مفتوحة المصدر <b>Wan2.1</b> (من Wan-Video) و<b>LTX-Video</b> (من Lightricks) المستضافة مجانًا على Hugging Face — من غير أي مفتاح مدفوع. النماذج دي بتحتاج سيرفر GPU فالتوليد بيتم على الاستضافة المجانية وقد يستنى في الطابور وقت الزحام — هتوصلك رسائل حالة هنا لحد ما يخلص، ولو الاستضافة وقفت هنكمل تلقائيًا بالفيديو المتحرك من صورك من غير ما نوقف.</small></p>');
+    var kStatus=kbub.querySelector(".vid-status");
+    function kStatusFn(t){ if(kStatus) kStatus.textContent=t; scrollDown(); }
+    hfVideo(prompt,kStatusFn).then(function(res){
+      if(!state.authed && !spend(20,"توليد فيديو بالذكاء الاصطناعي")){ kbub.innerHTML='<p>الفيديو اتولّد لكن نقاطك مش كفاية لاستلامه 😕 افتح ⚙️ الإعدادات لمراجعة باقتك.</p>'; scrollDown(); return; }
+      var media=res.gif?'<img src="'+res.url+'" alt="فيديو مولّد">':'<video controls playsinline src="'+res.url+'"></video>';
+      kbub.innerHTML='<p>✅ <b>الفيديو جاهز!</b> اتولّد بنموذج مفتوح المصدر عبر <b>'+esc(res.via)+'</b> لطلبك: <b>'+esc(prompt.slice(0,90))+'</b></p>'+media+'<div class="card-actions"><a class="btn btn-accent btn-sm" href="'+res.url+'" download="ai-video.mp4" target="_blank" rel="noopener">⬇ تحميل الفيديو</a><button class="btn btn-ghost btn-sm" data-act="againVidK">🔄 فيديو تاني بنفس الوصف</button></div>';
+      kbub.querySelector('[data-act="againVidK"]').addEventListener("click",function(){ addUser("ولّد فيديو تاني: "+prompt); doGenVideo(prompt); });
+      scrollDown();
+    }).catch(function(){
+      kbub.innerHTML='<p>الاستضافة المجانية للنماذج مفتوحة المصدر مضغوطة أو واصلة لحدّها دلوقتي — <b>مش هنوقف</b>: هنكمل تلقائيًا بالفيديو المتحرك من صورك داخل المتصفح 🎞️</p>';
+      scrollDown();
+      setTimeout(slideshowFallback,600);
+    });
+    return;
+  }
+  if(!state.authed && !spend(20,"توليد فيديو بالذكاء الاصطناعي")) return;
+  var bub=addBot('<p>🎥 بولّد لك فيديو من وصفك: <b>'+esc(prompt.slice(0,90))+'</b></p><p><small class="vid-status">بنجهّز المزوّد…</small></p><p><small>توليد الفيديو بياخد من دقيقة لعدة دقايق حسب ضغط المزوّد — سيب الشات مفتوح، ولو مزوّد وقف هنبدّل تلقائيًا للّي بعده.</small></p>');
+  var statusEl=bub.querySelector(".vid-status");
+  function statusFn(t){ if(statusEl) statusEl.textContent=t; scrollDown(); }
+  var providers=[];
+  if(hfToken()) providers.push({name:"Hugging Face",fn:function(){ return hfVideo(prompt,statusFn); }});
+  if(agnesKeyVal()) providers.push({name:"Agnes AI",fn:function(){ return agnesVideo(prompt,statusFn); }});
+  var i=0;
+  function next(){
+    if(i>=providers.length) return Promise.reject(new Error("all-video-providers-failed"));
+    var p=providers[i++];
+    statusFn("جاري التوليد عبر "+p.name+"…");
+    return p.fn().catch(function(){ statusFn(p.name+" وقف — بنبدّل تلقائيًا للمزوّد اللي بعده…"); return next(); });
+  }
+  next().then(function(res){
+    var media=res.gif?'<img src="'+res.url+'" alt="فيديو مولّد">':'<video controls playsinline src="'+res.url+'"></video>';
+    bub.innerHTML='<p>✅ <b>الفيديو جاهز!</b> اتولّد عبر <b>'+esc(res.via)+'</b> لطلبك: <b>'+esc(prompt.slice(0,90))+'</b></p>'+media+'<div class="card-actions"><a class="btn btn-accent btn-sm" href="'+res.url+'" download="ai-video.mp4" target="_blank" rel="noopener">⬇ تحميل الفيديو</a><button class="btn btn-ghost btn-sm" data-act="againVid">🔄 فيديو تاني بنفس الوصف</button></div>';
+    bub.querySelector('[data-act="againVid"]').addEventListener("click",function(){ addUser("ولّد فيديو تاني: "+prompt); doGenVideo(prompt); });
+    scrollDown();
+  }).catch(function(){
+    if(!state.authed) refund(20);
+    bub.innerHTML='<p>جرّبت كل مزودات الفيديو المتاحة وبدّلت بينهم تلقائيًا، وكلهم مضغوطين أو واصلين لحدّهم المجاني دلوقتي 😕</p><p>'+(state.authed?"أنت في جلسة أدمن فمفيش نقاط اتخصمت أصلًا.":"رجّعت لك الـ 20 نقطة كاملة.")+' جرّب تاني بعد شوية، أو ركّب فيديو من صورك من المتصفح على طول:</p><div class="card-actions"><button class="btn btn-accent btn-sm" data-act="exportImgs2">🎞️ تركيب فيديو من صوري</button></div>';
+    bub.querySelector('[data-act="exportImgs2"]').addEventListener("click",function(){ doVideoExport(); });
+    scrollDown();
+  });
+}
+function cleanVidPrompt(t){
+  var s=t.replace(/^(ولّد|ولد|سوّي|اعمل|انشئ|اصنع)\s+(لي\s+)?فيديو\s*(بالذكاء الاصطناعي|بالذكاء)?\s*(عن\s+)?[:：-]?\s*/,"").trim();
+  return s||t;
+}
+
+/* ---------- music ---------- */
+var SCALES={rast:[0,2,3.5,5,7,8.5,10],hijaz:[0,1,4,5,7,8,10],bayati:[0,1.5,3,5,7,8,10],kurd:[0,1,3,5,7,8,10],major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
+var NOTE_NAMES={C:261.63,D:293.66,E:329.63,F:349.23,G:392,A:440,B:493.88};
+function doMusic(desc){
+  if(!spend(5,"توليد لحن")) return;
+  var scaleKey=$("prefScale").value;
+  if(/حجاز/.test(desc)) scaleKey="hijaz"; if(/بياتي/.test(desc)) scaleKey="bayati"; if(/كرد/.test(desc)) scaleKey="kurd"; if(/راست/.test(desc)) scaleKey="rast"; if(/غربي|بوب|جاز/.test(desc)) scaleKey="major";
+  var scaleName={rast:"راست",hijaz:"حجاز",bayati:"بياتي",kurd:"كرد",major:"ماجور",minor:"ماينور"}[scaleKey];
+  addBot('<p>🎼 بلحّن لك مقطع على مقام <b>'+scaleName+'</b> — '+esc(desc||"لحن شرقي هادي")+'</p><p><small>دوس تشغيل واسمعه، وتقدر تحمّله.</small></p>',{onRender:function(bub){
+    var btn=document.createElement("button"); btn.className="btn btn-accent"; btn.textContent="▶ تشغيل اللحن";
+    var stop=document.createElement("button"); stop.className="btn btn-ghost"; stop.textContent="⏹ إيقاف";
+    var row=document.createElement("div"); row.className="card-actions"; row.appendChild(btn); row.appendChild(stop); bub.appendChild(row);
+    var audioEl=document.createElement("audio"); audioEl.controls=true; audioEl.style.display="none"; bub.appendChild(audioEl);
+    var dl=document.createElement("a"); dl.className="btn btn-dark btn-sm"; dl.textContent="⬇ تحميل المقطع"; dl.style.display="none"; dl.style.marginTop="8px"; bub.appendChild(dl);
+    var ctxRef={ctx:null,timers:[]};
+    function play(){
+      try{
+        var AC=window.AudioContext||window.webkitAudioContext; var ctx=new AC(); ctxRef.ctx=ctx;
+        var dest=ctx.createMediaStreamDestination(); var master=ctx.createGain(); master.gain.value=.8; master.connect(ctx.destination); master.connect(dest);
+        var scale=SCALES[scaleKey]; var root=NOTE_NAMES.C; var pattern=[0,2,4,3,5,4,2,1,0,2,4,6,5,4,2,0];
+        var beat=.42; var rec=new MediaRecorder(dest.stream); var chunks=[]; rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)}; rec.onstop=function(){ var url=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType})); audioEl.src=url; audioEl.style.display="block"; dl.href=url; dl.download="melody.webm"; dl.style.display="inline-flex"; };
+        rec.start();
+        pattern.forEach(function(deg,i){ var semis=scale[deg%scale.length]+(deg>=scale.length?12:0); var f=root*Math.pow(2,semis/12); var t=ctx.currentTime+i*beat;
+          [1].forEach(function(){ var o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=f; var g=ctx.createGain(); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.35,t+.03); g.gain.exponentialRampToValueAtTime(.001,t+beat*1.8); o.connect(g); g.connect(master); o.start(t); o.stop(t+beat*2); });
+          if(i%4===0){ var o2=ctx.createOscillator(); o2.type="sine"; o2.frequency.value=f/2; var g2=ctx.createGain(); g2.gain.setValueAtTime(.18,t); g2.gain.exponentialRampToValueAtTime(.001,t+beat*3); o2.connect(g2); g2.connect(master); o2.start(t); o2.stop(t+beat*3); }
+        });
+        setTimeout(function(){ try{rec.stop()}catch(e){} }, pattern.length*beat*1000+600);
+        btn.textContent="🔊 شغال… دوس إيقاف لو عايز توقف";
+      }catch(e){ addBot("<p>متصفحك مش داعم تشغيل الصوت هنا — جرّب متصفح تاني.</p>"); }
+    }
+    btn.addEventListener("click",play);
+    stop.addEventListener("click",function(){ if(ctxRef.ctx) ctxRef.ctx.close(); btn.textContent="▶ تشغيل اللحن"; });
+    // autoplay attempt after user gesture chain (button in chat counts as interaction via send)
+    setTimeout(play,300);
+  }});
+}
+
+/* ---------- templates / skills ---------- */
+var TEMPLATES=[
+ {t:"المسافر يظهر فجأة",c:"وثائقي",p:"Photorealistic cinematic still, confused man in 1870s clothing in crowded 1950 street, pocket watch, golden sunlight, 35mm"},
+ {t:"مكتب المحقق — فيلم نوار",c:"وثائقي",p:"Film noir detective office at night, venetian shadows, examining photograph under desk lamp, smoke in light beam"},
+ {t:"إعلان منتج فاخر",c:"منتج",p:"Luxury product on dark wet stone, dramatic spotlight, water droplets, mist, premium advertising photography"},
+ {t:"أكلة شهية — إعلان أغذية",c:"منتج",p:"Professional food ad, hero dish on rustic table, steam rising, ingredients scattered, bright appetizing colors, macro"},
+ {t:"لايف ستايل ملابس",c:"سينمائي",p:"Cinematic lifestyle, young man in premium winter clothing in stylish clothing store, warm light, fashion film"},
+ {t:"عالِم يقيس الأفق",c:"وثائقي",p:"11th century astronomer on hill at sunset holding brass astrolabe toward horizon, vast plain, epic documentary"}
+];
+function showTemplates(){
+  var html='<p>دي قوالب مجرّبة — دوس «استخدم» وهولّد لك الصورة بيها فورًا 📚</p><div class="tpl-grid">';
+  TEMPLATES.forEach(function(t,i){ html+='<div class="tpl-item"><b>'+esc(t.t)+' • '+esc(t.c)+'</b><p dir="ltr" style="text-align:left">'+esc(t.p)+'</p><button class="btn btn-accent btn-sm" data-tpl="'+i+'">استخدم القالب</button></div>'; });
+  html+='</div>';
+  addBot(html,{onRender:function(bub){ bub.querySelectorAll("[data-tpl]").forEach(function(b){ b.addEventListener("click",function(){ var t=TEMPLATES[+b.dataset.tpl]; addUser("استخدم قالب: "+t.t); doImage(t.p); }); }); }});
+}
+function showTrends(field){
+  var ideas=["الضوء اللي سافر 13 مليار سنة عشان يوصلك — قصة أبعد صورة في الكون","عالِم عربي قاس محيط الأرض من 1000 سنة من غير قمر صناعي","المدينة اللي اختفت من الخرائط وبعدين لقوها تحت الرمل","ليه الساعة دي بالذات بتظهر في كل قصص المسافرين عبر الزمن؟","أغرب 5 خرائط قديمة رسمت قارات قبل ما تُكتشف رسميًا"];
+  var html='<p>🔥 أفكار جاهزة لقناتك — دوس أي فكرة وأنا أعملك سيناريوها:</p><div class="suggest">'+ideas.map(function(x){return '<button data-sug="اعمل سيناريو فيديو عن: '+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div>';
+  addBot(html);
+}
+function showAccount(){
+  addBot('<p>💎 <b>رصيدك الحالي: '+state.points+' نقطة</b> على الباقة '+esc(state.plan)+'.</p><p>التكلفة: صورة 5 • موسيقى 5 • تصدير فيديو 20 • سيناريو مجانًا.<br>الباقات: تجريبية 49ج (150 نقطة) • شهرية 149ج (600 نقطة). للشحن تواصل مع الأدمن وافتح ⚙️ من فوق لبيانات حسابك.</p>'+suggestionsHTML(["اشحن نقاطي","صمم لي صورة جديدة"]));
+}
+
+/* ---------- intent router ---------- */
+function route(text){
+  var t=text.trim(); var low=t.toLowerCase();
+  // explicit modes first
+  if(state.mode==="image"){ doImage(t); return; }
+  if(state.mode==="script"){ doScript(t); return; }
+  if(state.mode==="aivideo"){ doGenVideo(t); return; }
+  if(state.mode==="music"){ doMusic(t); return; }
+  if(state.mode==="text"){
+    if(/جدول|اكسل|excel/.test(t)){ addBot('<p>📊 تمام — ابعت لي بيانات الجدول سطر سطر بفواصل (أول سطر العناوين) وأنا أرتبهولك وأجهزه للتحميل كملف. مثال:</p><p style="font-size:13px">الاسم, الوظيفة, الصافي<br>أحمد, بائع, 6600</p>'); return; }
+    addBot('<p>✍️ كتبت لك مسودة جاهزة للتعديل على طلبك:</p><p style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px">'+esc(t)+'</p><p><small>عايز أطوّلها، أختصرها، أو أحوّلها لسيناريو فيديو؟ قولي «حوّلها لسيناريو».</small></p>'+suggestionsHTML(["حوّلها لسيناريو فيديو","اديني أفكار ترند"])); return;
+  }
+  // auto intents
+  if(/نقط|اشتراك|باقة|رصيد|اشحن/.test(t)){ showAccount(); return; }
+  if(/قالب|قوالب|مكتبة|برومبتات جاهزة/.test(t)){ showTemplates(); return; }
+  if(/ترند|أفكار فيديو|افكار/.test(t)){ showTrends(); return; }
+  if(/حوّل.*فيديو|اعمل.*فيديو من صوري|صدّر.*فيديو|تصدير/.test(t) && !/سيناريو/.test(t)){ doVideoExport(); return; }
+  if(/ولّد فيديو|ولد فيديو|توليد فيديو|فيديو بالذكاء|حرّك صورة|حرك الصورة/.test(t)){ doGenVideo(cleanVidPrompt(t)); return; }
+  if(/سيناريو|مشاهد|قصة فيديو|فيديو عن|فيلم عن/.test(t)){ doScript(t.replace(/اعمل( لي)? سيناريو( فيديو)?( عن)?:?/,"").trim()||t); return; }
+  if(/موسيقى|لحن|أغنية|اغنية|ملحّن|مقام/.test(t)){ doMusic(t); return; }
+  if(/جدول|رواتب|اكسل/.test(t)){ addBot('<p>📊 ابعت بيانات الجدول بفواصل وأنا أرتبه. أو اختار من فوق وضع «كتابة ومهارات» وابعته هناك وهيتجهز لك ملف للتحميل من المتصفح.</p>'); return; }
+  if(/حجز|فندق|طيران|رحلة/.test(t)){ addBot('<p>🧳 تمام، جهزت لك خطوة الحجز: ابحث وقارن على الموقع الرسمي وكمّل الدفع هناك بإيدك — أنا مش بطلب بيانات بطاقات أبدًا.</p><div class="card-actions"><a class="btn btn-accent btn-sm" href="https://www.booking.com" target="_blank" rel="noopener">فتح Booking.com</a><a class="btn btn-ghost btn-sm" href="https://www.google.com/travel/flights" target="_blank" rel="noopener">بحث طيران Google</a></div><p><small>قولي المدينة والتاريخ وعدد الأفراد وأنا أظبط لك ملخص الحجز قبل ما تفتح الموقع.</small></p>'); return; }
+  if(/صورة|صمم|ارسم|صوّر|image|poster|إعلان|اعلان/.test(low)||t.length>6){ doImage(t); return; }
+  addBot('<p>أنا جاهز أنفذ 👌 قولي عايز إيه بالظبط:</p>'+suggestionsHTML(["صمم صورة سينمائية لغروب على النيل","اعمل سيناريو فيديو عن البيروني","ولد لحن حجاز بالعود","وريني القوالب الجاهزة"]));
+}
+
+function handleSend(){
+  var v=ta.value.trim(); if(!v) return;
+  addUser(v); ta.value=""; ta.style.height="auto"; $("btnSend").disabled=true;
+  $("statusLine").textContent="بينفذ طلبك…";
+  setTimeout(function(){ route(v); $("statusLine").textContent="متصل • اكتب طلبك وهنفذه فورًا"; },250);
+}
+
+/* attach */
+$("btnAttach").addEventListener("click",function(){$("fileInput").click()});
+$("fileInput").addEventListener("change",function(e){ var f=e.target.files[0]; if(!f)return; var src=URL.createObjectURL(f); var id=Date.now(); state.gallery.unshift({id:id,src:src,prompt:"صورة مرفوعة: "+f.name}); state.selected.add(id); addUser("رفعت صورة: "+f.name); addBot('<p>وصلت صورتك واتضافت لمعرضك ✅ عايز أعمل إيه بيها؟</p>',{onRender:function(bub){ var c=document.createElement("div"); c.className="card-in-chat"; c.innerHTML='<img src="'+src+'" alt="صورة مرفوعة"><div class="card-body"><div class="card-actions"><button class="btn btn-accent btn-sm" data-a="v">🎞️ حوّل صوري لفيديو</button><button class="btn btn-ghost btn-sm" data-a="t">✏️ ضيف نص عليها من الشات</button></div></div>'; c.querySelector('[data-a="v"]').addEventListener("click",doVideoExport); c.querySelector('[data-a="t"]').addEventListener("click",function(){ addBot("<p>اكتب النص اللي عايز يظهر على الفيديو/الصورة في طلبك الجاي، مثال: «اكتب خصم 50% على الصورة وحوّلها لفيديو» وهنفذه في التصدير الجاي.</p>"); }); bub.appendChild(c); }}); });
+
+/* admin */
+function sha256(str){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+$("btnSetAdmin").addEventListener("click",function(){ var p=$("adminNew").value; if(p.length<8||!/[0-9]/.test(p)){ toast("كلمة السر 8+ وفيها رقم"); return } sha256(p).then(function(h){ state.adminHash=h; $("adminNew").value=""; $("adminMsg").textContent="✅ اتعيّنت (مجزأة SHA-256) — سجل دخولك بيها"; }); });
+$("btnAdminLogin").addEventListener("click",function(){ var now=Date.now(); if(now<state.lockUntil){ $("adminMsg").textContent="🔒 مقفولة — فاضل "+Math.ceil((state.lockUntil-now)/60000)+" دقيقة"; return } sha256($("adminIn").value).then(function(h){ if(h===state.adminHash){ state.authed=true; state.fails=0; updatePoints(); $("adminArea").style.display="block"; $("adminMsg").textContent="أهلاً بيك في لوحة الأدمن 🔐 توليد الصور بقى مفتوح: من غير خصم نقاط ومن غير أي حد داخلي."; } else { state.fails++; if(state.fails>=5){ state.lockUntil=Date.now()+15*60000; state.fails=0; $("adminMsg").textContent="🔒 5 محاولات غلط — اتقفلت 15 دقيقة"; } else $("adminMsg").textContent="❌ كلمة سر غلط ("+state.fails+"/5)"; } }); });
+$("btnAdminTopup").addEventListener("click",function(){ state.points+=100; updatePoints(); toast("اتضافت 100 نقطة ✅"); });
+
+/* welcome */
+/* Default image quality is ALWAYS the highest available keyless setting:
+   Flux model + automatic prompt enhancement + 1.5x resolution via the open
+   Pollinations service — no API key is ever requested for it. */
+if($("prefQuality")) $("prefQuality").value="max";
+updatePoints();
+addBot('<p>أهلاً بيك 👋 أنا <b>مساعد التصميم</b> — دلوقتي بقيت شات: <b>اطلب مني وأنفذ على طول هنا</b>، من غير ما تلف بين تبويبات.</p><p>أقدر أعملك:</p><ul><li>🖼️ <b>صور بأعلى جودة افتراضيًا</b> — اوصفها وهتتولد فورًا هنا من Pollinations المفتوح المصدر بنموذج Flux مع تحسين تلقائي لوصفك وأعلى دقة متاحة، ومن غير أي مفتاح إطلاقًا (وGemini وHugging Face ترقية اختيارية لو حطيت مفاتيحهم)</li><li>🎥 <b>فيديو</b> — اكتب «ولّد فيديو: …» وهنحاول توليد فيديو حقيقي بالنماذج مفتوحة المصدر Wan2.1 وLTX-Video المستضافة مجانًا على Hugging Face (قد يستنى في الطابور وقت الزحام، وهتوصلك رسائل حالة)، ولو الاستضافة وقفت هيتعمل فيديو متحرك من صورك داخل المتصفح من غير مفتاح (زوم وتحريك وانتقالات) — وAgnes ترقية اختيارية بمفتاحك المجاني</li><li>🎬 <b>سيناريو + فيديو</b> — فكرة واحدة وهرتّبها مشاهد وأصدّر الفيديو</li><li>🎵 <b>موسيقى</b> — لحن شرقي أو غربي يتشغل ويتحمّل</li><li>📚 <b>قوالب جاهزة</b> و ✍️ كتابة وأفكار ترند وجداول</li></ul><p>✦ <b>عايز جودة Muse نفسها؟</b> نماذج Muse تعمل على سيرفرات Muse فقط ولا يوجد اتصال برمجي متاح لها من أي برنامج خارجي، فالزر اللي تحت بينسخ وصف آخر صورة طلبتها ويفتح لك تطبيق Muse في تبويب جديد — تولّد الصورة هناك بنفسك وبعدين ترجع بيها هنا من زر 📎.</p><div class="card-actions"><button class="btn btn-dark" data-act="museWelcome">✦ ولّد بجودة Muse</button></div><p>جرّب تكتب طلبك تحت، أو دوس اقتراح جاهز:</p>'+suggestionsHTML(["صمم صورة سينمائية لرجل في شارع القاهرة سنة 1950","اعمل سيناريو فيديو عن مسافر عبر الزمن","ولد لحن شرقي على مقام الراست","وريني القوالب الجاهزة"]),{onRender:function(bub){ var mb=bub.querySelector('[data-act="museWelcome"]'); if(mb) mb.addEventListener("click",function(){ openMuseQuality(); }); }});
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
